@@ -1,0 +1,149 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - displayName: string
+    //   - photoURL: string
+    //   - createdAt: timestamp
+    //
+    // Collection: moves
+    // Document ID: {moveId}
+    // Fields:
+    //   - userId: string (required)
+    //   - origin: string (required)
+    //   - destination: string (required)
+    //   - homeSize: string (enum: Studio, 1-Bedroom, 2-Bedroom, 3-Bedroom, 4+ Bedroom)
+    //   - status: string (enum: Planning, Packing, Moving, Completed)
+    //   - totalVolume: number
+    //   - itemCount: int
+    //   - createdAt: timestamp
+    //
+    // Collection: moves/{moveId}/items
+    // Document ID: {itemId}
+    // Fields:
+    //   - moveId: string (required)
+    //   - room: string (required)
+    //   - name: string (required)
+    //   - category: string
+    //   - size: string (enum: Small, Medium, Large)
+    //   - volume: number
+    //   - imageUrl: string
+    //   - isFragile: bool
+    //   - aiMetadata: map
+    //   - createdAt: timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "nmurthy27@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             isValidEmail(data.email) &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() < 100)) &&
+             (!('photoURL' in data) || (isValidUrl(data.photoURL) && data.photoURL.size() < 500));
+    }
+
+    function isValidMove(data) {
+      return hasRequiredFields(['userId', 'origin', 'destination', 'homeSize']) &&
+             data.userId == request.auth.uid &&
+             data.origin is string && data.origin.size() > 0 && data.origin.size() < 200 &&
+             data.destination is string && data.destination.size() > 0 && data.destination.size() < 200 &&
+             data.homeSize in ['Studio', '1-Bedroom', '2-Bedroom', '3-Bedroom', '4+ Bedroom'] &&
+             (!('status' in data) || data.status in ['Planning', 'Packing', 'Moving', 'Completed']) &&
+             (!('totalVolume' in data) || data.totalVolume is number) &&
+             (!('itemCount' in data) || data.itemCount is int);
+    }
+
+    function isValidItem(data) {
+      return hasRequiredFields(['moveId', 'room', 'name', 'size']) &&
+             data.moveId is string &&
+             data.room is string && data.room.size() > 0 && data.room.size() < 100 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.size in ['Small', 'Medium', 'Large'] &&
+             (!('category' in data) || (data.category is string && data.category.size() < 100)) &&
+             (!('volume' in data) || data.volume is number) &&
+             (!('imageUrl' in data) || (isValidUrl(data.imageUrl) || data.imageUrl.size() < 1000000)) && // Allow base64 for now as per App.tsx
+             (!('isFragile' in data) || data.isFragile is bool);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) &&
+                      request.resource.data.uid == resource.data.uid;
+    }
+
+    match /moves/{moveId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidMove(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin()) &&
+                      isValidMove(request.resource.data) &&
+                      request.resource.data.userId == resource.data.userId;
+      allow delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      match /items/{itemId} {
+        allow read: if isAuthenticated() && (get(/databases/$(database)/documents/moves/$(moveId)).data.userId == request.auth.uid || isAdmin());
+        allow create: if isAuthenticated() && (get(/databases/$(database)/documents/moves/$(moveId)).data.userId == request.auth.uid || isAdmin()) &&
+                        isValidItem(request.resource.data);
+        allow update: if isAuthenticated() && (get(/databases/$(database)/documents/moves/$(moveId)).data.userId == request.auth.uid || isAdmin()) &&
+                        isValidItem(request.resource.data);
+        allow delete: if isAuthenticated() && (get(/databases/$(database)/documents/moves/$(moveId)).data.userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

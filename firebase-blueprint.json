@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Move": {
+      "title": "Move",
+      "description": "A moving project",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "origin": { "type": "string" },
+        "destination": { "type": "string" },
+        "homeSize": { "type": "string", "enum": ["Studio", "1-Bedroom", "2-Bedroom", "3-Bedroom", "4+ Bedroom"] },
+        "status": { "type": "string", "enum": ["Planning", "Packing", "Moving", "Completed"] },
+        "totalVolume": { "type": "number" },
+        "itemCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "origin", "destination", "homeSize"]
+    },
+    "Item": {
+      "title": "Item",
+      "description": "An inventory item",
+      "type": "object",
+      "properties": {
+        "moveId": { "type": "string" },
+        "room": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "size": { "type": "string", "enum": ["Small", "Medium", "Large"] },
+        "volume": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "isFragile": { "type": "boolean" },
+        "aiMetadata": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["moveId", "room", "name", "size"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/moves/{moveId}": {
+      "schema": "Move",
+      "description": "Moving projects"
+    },
+    "/moves/{moveId}/items/{itemId}": {
+      "schema": "Item",
+      "description": "Items within a move"
+    }
+  }
+}

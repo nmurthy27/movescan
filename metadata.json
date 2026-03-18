@@ -1,0 +1,5 @@
+{
+  "name": "MoveScan AI",
+  "description": "Point, Shoot, Pack. Moving inventory made effortless with AI-powered image recognition and volume estimation.",
+  "requestFramePermissions": ["camera", "geolocation"]
+}
