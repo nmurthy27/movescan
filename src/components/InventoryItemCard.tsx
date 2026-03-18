@@ -14,6 +14,7 @@ export const InventoryItemCard: React.FC<InventoryItemCardProps> = ({ item, onDe
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.9 }}
+      whileTap={{ scale: 0.98 }}
       className="bg-white rounded-2xl border border-[#1a1a1a]/10 overflow-hidden shadow-sm hover:shadow-md transition-all"
     >
       <div className="relative aspect-square overflow-hidden bg-gray-100">

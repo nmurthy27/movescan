@@ -42,21 +42,21 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f0] font-serif text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#f5f5f0] font-serif text-[#1a1a1a] flex flex-col">
       <nav className="bg-white border-b border-[#1a1a1a]/10 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div className="flex items-center space-x-2">
-              <div className="bg-[#5A5A40] p-2 rounded-lg">
-                <Package className="text-white w-6 h-6" />
+              <div className="bg-[#5A5A40] p-1.5 sm:p-2 rounded-lg">
+                <Package className="text-white w-5 h-5 sm:w-6 sm:h-6" />
               </div>
-              <span className="text-2xl font-bold tracking-tight text-[#5A5A40]">MoveScan AI</span>
+              <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#5A5A40]">MoveScan</span>
             </div>
             
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               {user ? (
-                <div className="flex items-center space-x-4">
-                  <div className="hidden sm:flex flex-col items-end">
+                <div className="flex items-center space-x-2 sm:space-x-4">
+                  <div className="hidden md:flex flex-col items-end">
                     <span className="text-sm font-medium">{user.displayName}</span>
                     <span className="text-xs text-[#1a1a1a]/60">{user.email}</span>
                   </div>
@@ -69,7 +69,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   )}
                   <button 
                     onClick={handleLogout}
-                    className="p-2 text-[#1a1a1a]/60 hover:text-[#5A5A40] transition-colors"
+                    className="p-2 text-[#1a1a1a]/60 hover:text-[#5A5A40] transition-colors active:scale-95"
                     title="Logout"
                   >
                     <LogOut className="w-5 h-5" />
@@ -78,9 +78,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               ) : (
                 <button 
                   onClick={handleLogin}
-                  className="bg-[#5A5A40] text-white px-6 py-2 rounded-full text-sm font-medium hover:bg-[#4a4a35] transition-all shadow-sm"
+                  className="bg-[#5A5A40] text-white px-4 sm:px-6 py-2 rounded-full text-sm font-medium hover:bg-[#4a4a35] transition-all shadow-sm active:scale-95"
                 >
-                  Get Started
+                  Register / Login
                 </button>
               )}
             </div>
@@ -88,13 +88,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {children}
       </main>
 
-      <footer className="bg-white border-t border-[#1a1a1a]/10 py-8 mt-auto">
+      <footer className="bg-white border-t border-[#1a1a1a]/10 py-6 sm:py-8 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-sm text-[#1a1a1a]/40 italic">MoveScan AI — Point, Shoot, Pack. Effortless Moving.</p>
+          <p className="text-xs sm:text-sm text-[#1a1a1a]/40 italic">MoveScan AI — Point, Shoot, Pack. Effortless Moving.</p>
         </div>
       </footer>
     </div>

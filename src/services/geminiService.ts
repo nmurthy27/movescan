@@ -9,6 +9,17 @@ export interface AIAnalysisResult {
   volume: number;
   isFragile: boolean;
   confidence: number;
+  dimensions: {
+    length_cm: number;
+    width_cm: number;
+    height_cm: number;
+    unit: string;
+  };
+  weight_logic: {
+    estimated_actual_weight_kg: number;
+    volumetric_weight_kg: number;
+    chargeable_weight_kg: number;
+  };
 }
 
 export async function analyzeItemImage(base64Image: string): Promise<AIAnalysisResult> {
@@ -20,10 +31,15 @@ export async function analyzeItemImage(base64Image: string): Promise<AIAnalysisR
       {
         parts: [
           {
-            text: `Analyze this image of a household item for a moving inventory. 
-            Identify the item, categorize it, estimate its size tier (Small, Medium, Large), 
-            and estimate its volume in cubic meters. 
-            Also, determine if it is fragile.
+            text: `Role: You are a Logistics Visual Auditor.
+            Task: Analyze the uploaded image. Identify all furniture and boxes.
+            Estimation Logic:
+            - Estimate dimensions (L x W x H) in cm based on standard object sizes.
+            - Calculate Volumetric Weight (Wv) using the formula: (L x W x H) / 5000.
+            - Compare with standard weights for that object to find the Chargeable Weight (the higher of actual vs volumetric).
+            - Estimate volume in cubic meters (m3).
+            - Categorize the item and determine if it is fragile.
+            - Assign a confidence score (0-1).
             
             Size Tiers:
             - Small: Microwave, bedside lamps, loose items (approx 0.1 m3)
@@ -49,9 +65,28 @@ export async function analyzeItemImage(base64Image: string): Promise<AIAnalysisR
           size: { type: Type.STRING, enum: ["Small", "Medium", "Large"] },
           volume: { type: Type.NUMBER, description: "Estimated volume in cubic meters" },
           isFragile: { type: Type.BOOLEAN, description: "Whether the item is fragile" },
-          confidence: { type: Type.NUMBER, description: "Confidence score (0-1)" }
+          confidence: { type: Type.NUMBER, description: "Confidence score (0-1)" },
+          dimensions: {
+            type: Type.OBJECT,
+            properties: {
+              length_cm: { type: Type.NUMBER },
+              width_cm: { type: Type.NUMBER },
+              height_cm: { type: Type.NUMBER },
+              unit: { type: Type.STRING }
+            },
+            required: ["length_cm", "width_cm", "height_cm", "unit"]
+          },
+          weight_logic: {
+            type: Type.OBJECT,
+            properties: {
+              estimated_actual_weight_kg: { type: Type.NUMBER },
+              volumetric_weight_kg: { type: Type.NUMBER },
+              chargeable_weight_kg: { type: Type.NUMBER }
+            },
+            required: ["estimated_actual_weight_kg", "volumetric_weight_kg", "chargeable_weight_kg"]
+          }
         },
-        required: ["name", "category", "size", "volume", "isFragile", "confidence"]
+        required: ["name", "category", "size", "volume", "isFragile", "confidence", "dimensions", "weight_logic"]
       }
     }
   });
